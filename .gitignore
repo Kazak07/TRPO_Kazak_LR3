@@ -1,0 +1,17 @@
+.vs/
+build/
+Debug/
+Release/
+x64/
+*.user
+*.obj
+*.exe
+*.pdb
+*.log
+*.ilk
+*.zip
+*.docx
+*.pdf
+.env
+.env.*
+/TRPO3

@@ -1,0 +1,103 @@
+openapi: 3.0.3
+info:
+  title: Факториал числа
+  version: 1.0.0
+  description: |
+    Лабораторная работа № 3. Вариант 20. Казак А. А., группа 2520.
+    Сервер на C++ вычисляет n! и возвращает точное значение в формате JSON.
+servers:
+  - url: http://127.0.0.1:8080
+    description: Локальный сервер
+paths:
+  /api/v1/factorial:
+    post:
+      tags: [Вычисления]
+      summary: Вычислить факториал
+      operationId: factorial
+      requestBody:
+        required: true
+        description: |
+          Укажите одно поле **n** — целое число от 0 до 1000. Для нуля результат равен 1.
+          Максимальный размер тела запроса — 256 байт.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [n]
+              properties:
+                n:
+                  type: integer
+                  minimum: 0
+                  maximum: 1000
+                  description: Аргумент факториала без дробной части и экспоненты.
+            example:
+              n: 5
+      responses:
+        '200':
+          description: Факториал вычислен. Результат записан строкой для сохранения всех цифр.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [factorial]
+                    properties:
+                      factorial:
+                        type: string
+                        pattern: '^[0-9]+$'
+                        description: Точное десятичное значение факториала.
+              example:
+                data:
+                  factorial: "120"
+        '400':
+          description: Неверный JSON, пропущенное, лишнее или повторное поле, неверный тип или значение вне диапазона.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                range:
+                  summary: Число вне диапазона
+                  value:
+                    error: Введите целое число от 0 до 1000.
+                format:
+                  summary: Неверный формат
+                  value:
+                    error: Укажите одно поле n с целым числом.
+        '413':
+          description: Слишком большое тело запроса.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Тело запроса больше 256 байт.
+        '415':
+          description: Заголовок Content-Type отсутствует или содержит неподдерживаемый тип.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Нужен тип application/json.
+        '431':
+          description: Размер заголовков превысил 8192 байта.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Слишком длинные заголовки.
+components:
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Причина отклонения запроса.

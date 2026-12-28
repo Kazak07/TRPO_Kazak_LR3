@@ -48,13 +48,14 @@
   <ItemGroup>
     <ClCompile Include="server.cpp" />
     <ClInclude Include="http.hpp" />
-    <None Include="client.js" />
-    <None Include="index.html" />
+    <ClInclude Include="swagger.hpp" />
+    <None Include="openapi.yaml" />
+    <SwaggerFiles Include="swagger\*" />
     <None Include="test.sh" />
-    <None Include="README.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Target Name="CopyPage" AfterTargets="Build">
-    <Copy SourceFiles="$(ProjectDir)index.html;$(ProjectDir)client.js" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  <Target Name="CopySwagger" AfterTargets="Build">
+    <Copy SourceFiles="$(ProjectDir)openapi.yaml" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(SwaggerFiles)" DestinationFolder="$(OutDir)swagger" SkipUnchangedFiles="true" />
   </Target>
 </Project>

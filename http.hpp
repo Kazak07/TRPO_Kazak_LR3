@@ -65,9 +65,10 @@ inline Response file(const char* name, const string& type) {
         input.open(std::filesystem::path(path).parent_path() / name, std::ios::binary);
     }
 #endif
-    if (!input) return error(500, "Файл страницы не найден. Проверьте папку проекта.");
-    string body((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-    return {200, std::move(body), type + "; charset=utf-8"};
+    if (!input) return error(500, "Нет файла документации. Проверьте комплект проекта.");
+    std::ostringstream bytes;
+    bytes << input.rdbuf();
+    return {200, bytes.str(), type};
 }
 
 namespace detail {
@@ -163,6 +164,9 @@ inline Response readRequest(Socket client, Request& req, Handler handle) {
         (version != "HTTP/1.0" && version != "HTTP/1.1"))
         return error(400, "Неверная строка запроса.");
 
+    if (req.method == "POST")
+        std::cout << "\n" << req.method << " " << req.path << std::endl;
+
     size_t length = 0;
     bool hasLength = false, hasType = false;
     while (std::getline(headers, line)) {
@@ -216,8 +220,9 @@ inline int listenLocal(std::uint16_t port, Handler handle) {
         closeSocket(server);
         return 1;
     }
-    std::cout << "Сервер запущен. Откройте http://127.0.0.1:" << port
-              << "/\nДля остановки нажмите Ctrl+C.\n" << std::flush;
+    std::cout << "HTTP-сервер запущен на 127.0.0.1:" << port << "\n"
+              << "Swagger UI: http://127.0.0.1:" << port << "/swagger\n"
+              << "Для остановки нажмите Ctrl+C.\n" << std::flush;
     for (;;) {
         Socket client = accept(server, nullptr, nullptr);
         if (client == invalid) break;
@@ -226,6 +231,10 @@ inline int listenLocal(std::uint16_t port, Handler handle) {
         try {
             auto response = readRequest(client, req, handle);
             sendResponse(client, response, req.method == "HEAD");
+            if (req.method == "POST") {
+                std::cout << "  HTTP " << response.status << " " << reason(response.status)
+                          << "\n  " << response.body << std::endl;
+            }
         } catch (const std::exception&) {
             sendResponse(client, error(500, "Ошибка обработки запроса."), false);
         }

@@ -1,4 +1,5 @@
 #include "http.hpp"
+#include "swagger.hpp"
 #include <charconv>
 #include <iostream>
 #include <regex>
@@ -22,17 +23,11 @@ string factorial(int n) {
     return digits;
 }
 
+// Единственный вычислительный endpoint.
 Response handle(const Request& req) {
-    if (req.path == "/" || req.path == "/client.js") {
-        if (req.method != "GET")
-            return http::error(405, "Используйте GET.", "GET");
-        if (req.path == "/")
-            return http::file("index.html", "text/html");
-        return http::file("client.js", "text/javascript");
-    }
-
     if (req.path != "/api/v1/factorial")
-        return http::error(404, "Путь не найден.");
+        return swagger::document(req);
+
     if (req.method != "POST")
         return http::error(405, "Используйте POST.", "POST");
     if (req.type != "application/json")
@@ -47,13 +42,14 @@ Response handle(const Request& req) {
         return http::error(400, "Укажите одно поле n с целым числом.");
 
     string text = match[1].str();
+    cout << "  n = " << text << endl;
     int n = 0;
     auto parsed = from_chars(text.data(), text.data() + text.size(), n);
     if (parsed.ec != errc{} || n < 0 || n > 1000)
         return http::error(400, "Введите целое число от 0 до 1000.");
 
     string answer = factorial(n);
-    cout << n << "! = " << answer << endl;
+    cout << "  " << n << "! = " << answer << endl;
     return {200, "{\"data\":{\"factorial\":\"" + answer + "\"}}"};
 }
 

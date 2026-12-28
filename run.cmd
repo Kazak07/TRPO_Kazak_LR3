@@ -11,6 +11,11 @@ if errorlevel 1 goto missing
 if not exist "build\direct" mkdir "build\direct"
 cl /nologo /std:c++17 /EHsc /utf-8 /O2 /W4 /Fo"build\direct\server.obj" /Fe"build\direct\TRPO3.exe" server.cpp /link ws2_32.lib /STACK:8388608
 if errorlevel 1 goto failed
+copy /Y "openapi.yaml" "build\direct\openapi.yaml" >nul
+if errorlevel 1 goto failed
+if not exist "build\direct\swagger" mkdir "build\direct\swagger"
+copy /Y "swagger\*" "build\direct\swagger\" >nul
+if errorlevel 1 goto failed
 "build\direct\TRPO3.exe"
 if errorlevel 1 goto failed
 exit /b 0
